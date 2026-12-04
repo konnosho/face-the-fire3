@@ -10,6 +10,6 @@ module.exports = async (req, res) => {
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }
   if (!body || typeof body !== "object") return res.status(400).json({ error: "Invalid request body" });
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
-  const r = await run({ mode: body.mode, fields: body.fields, ip, apiKey: process.env.MISTRAL_API_KEY });
+  const r = await run({ mode: body.mode, fields: body.fields, language: body.language, ip, apiKey: process.env.MISTRAL_API_KEY });
   res.status(r.status).json(r.body);
 };
