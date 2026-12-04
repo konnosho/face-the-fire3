@@ -39,7 +39,7 @@ export default function FeedbackPanel({ scenario, language, scenarioType }) {
 
   return (
     <form className="fb" onSubmit={submit}>
-      <p className="fb-intro">We've developed this resource for the movement for free, so we'd really appreciate your feedback.</p>
+      <p className="fb-intro">We've developed this resource for the movement, so we'd really appreciate your feedback.</p>
       <input className="fb-hp" tabIndex={-1} autoComplete="off" aria-hidden="true"
              value={website} onChange={(e) => setWebsite(e.target.value)} />
       <div className="fb-rating" role="radiogroup" aria-label="Rating from 1 to 5">
