@@ -77,3 +77,37 @@ h2{font-weight:900;font-size:30px;color:#444;line-height:1.15;margin:4px 0 8px}
   .result-head img{width:120px}
   .btn{flex-basis:100%}
 }
+
+/* ── Language bar ─────────────────────────────────────── */
+.langbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 20px}
+.langbar-label{font-size:14px;color:var(--ink-soft)}
+.langbtn{border:1px solid #cfc8a0;background:#fff;color:var(--ink);padding:5px 12px;border-radius:20px;font-size:14px;font-weight:400}
+.langbtn.on{background:#2b2b2b;color:#fff;border-color:#2b2b2b}
+
+/* ── Feedback panel ───────────────────────────────────── */
+.fb{border:1px solid var(--line);background:#fff;padding:16px 18px;margin-top:24px;display:flex;flex-direction:column;gap:10px}
+.fb-intro{font-size:15px;color:var(--ink-soft);margin:0}
+.fb-hp{position:absolute;left:-9999px;width:0;height:0;opacity:0}
+.fb-rating{display:flex;gap:8px}
+.fb-dot{width:34px;height:34px;border-radius:50%;border:1px solid #cfc8a0;background:var(--cream);font-weight:700;font-size:15px;color:var(--ink)}
+.fb-dot.on{background:#e8794a;border-color:#e8794a;color:#fff}
+.fb-comment{border:1px solid #cfc8a0;border-radius:2px;padding:10px 12px;font:inherit;font-weight:400;resize:vertical;background:#fff;color:#222}
+.fb-check{display:flex;gap:8px;align-items:flex-start;font-size:15px;font-weight:400}
+.fb-privacy{font-size:13px;color:var(--ink-soft);margin:0}
+.fb-err{color:#a3300f;font-size:14px;font-weight:400;margin:0}
+.fb-send{border:0;padding:12px 20px;font-size:16px;font-weight:700;border-radius:2px;background:#2b2b2b;color:#fff;align-self:flex-start}
+.fb-send:disabled{opacity:.45;cursor:not-allowed}
+.fb-done{font-size:16px;font-weight:700;color:#2f4a2a;background:var(--tab-green);border:0;padding:14px 16px;margin-top:24px}
+
+/* ── Print handout ────────────────────────────────────── */
+.print-head{display:none}
+@media print{
+  .warn,.langbar,.btn-row,.fb,.chips,.err,.print-btn,.foot{display:none !important}
+  .stage{page-break-inside:avoid}
+  .hl{background:none !important;border-bottom:2px solid currentColor}
+  .key,.tests,.adapt,.stage{border-color:#bbb}
+  .print-head{display:block !important;font-size:10pt;color:#555;border-bottom:1px solid #999;padding-bottom:6px;margin-bottom:18px}
+  body{background:#fff !important}
+  .wrap{max-width:100%;padding:0}
+  .title-block h1{font-size:24pt}
+}
