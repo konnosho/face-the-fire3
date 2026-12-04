@@ -193,25 +193,31 @@ function validate(o) {
 
 // ── Core ─────────────────────────────────────────────────────────────────────
 // Returns { status, body }. Wrappers only translate between platform request/response shapes.
-const VERSION = "v14";
+const VERSION = "v15";
 const MAX_TOKENS = 2000;
 
-async function run({ mode, fields, ip, apiKey }) {
+async function run({ mode, fields, ip, apiKey, language }) {
   if (!apiKey) return { status: 500, body: { error: "API key not configured on server." } };
 
   const limit = checkRateLimit(ip);
   if (limit.limited) return { status: 429, body: { error: limit.message } };
+
+  // v15: scenario language. JSON keys and stage names stay English so the front
+  // end keeps matching on them; only the human-readable content is translated.
+  const LANG_NAME = { en: "", fr: "French", es: "Spanish" };
+  const lang = LANG_NAME[language] !== undefined ? language : "en";
+  const LANG_INSTRUCTION = lang === "en" ? "" :
+    `\n\nWrite the entire scenario — every stage text, every note, and the tests sentence — in ${LANG_NAME[lang]}. Keep the JSON keys, the JSON structure, and the stage names (BACKGROUND, DEVELOPMENT, INCIDENT) in English exactly as specified.`;
 
   // Stop a little before the platform would kill the function (Vercel 60s, Netlify default 10s)
   const timeoutMs = Number(process.env.GENERATION_TIMEOUT_MS) || (process.env.VERCEL ? 55000 : 9000);
   const deadline = Date.now() + timeoutMs;
 
   try {
-    // v14: Large 3 (mistral-large-2512) as the only model. It is non-reasoning, fast,
-    // reliable, and plain-string. Large 4 was removed as primary because its thinking
-    // repeatedly consumed the entire time budget even at reasoning_effort "low"
-    // (a public-preview model — revisit when Mistral stabilises it).
-    // Transient failures (network error, HTTP 429/5xx, finish=error) are retried once.
+    // v14+: Large 3 (mistral-large-2512) only. Non-reasoning, fast, reliable,
+    // plain-string answers. Never use mistral-large-latest here: it resolves to
+    // Large 4, a reasoning model where "none" is invalid and thinking eats the
+    // whole token budget. Transient failures are retried once.
     const body = {
       model: "mistral-large-2512",
       max_tokens: MAX_TOKENS,
@@ -219,7 +225,7 @@ async function run({ mode, fields, ip, apiKey }) {
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: buildUserPrompt(mode === "custom" ? "custom" : "random", fields || {}) },
+        { role: "user", content: buildUserPrompt(mode === "custom" ? "custom" : "random", fields || {}) + LANG_INSTRUCTION },
       ],
     };
     let lastErrorInfo = "unknown";
