@@ -3,8 +3,15 @@ import cover from "./assets/cover.webp";
 import magnifier from "./assets/magnifier.webp";
 import umbrella from "./assets/umbrella.webp";
 import fire from "./assets/fire.webp";
+import FeedbackPanel from "./FeedbackPanel";
 
 const TOOLKIT_URL = "https://docs.google.com/forms/d/e/1FAIpQLSffGmJsAeaoNUueQtWu02ARcitjj3Ha5V_kYZyZS5dpiisj3Q/viewform";
+
+const LANGS = [
+  { code: "en", label: "English" },
+  { code: "fr", label: "Français" },
+  { code: "es", label: "Español" },
+];
 
 const TYPES = {
   misrepresentation: { label: "Exposé misrepresentation", dilemma: "Correct the record, confront the attackers, or pivot to the underlying debate?", img: magnifier },
@@ -60,7 +67,9 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
+  const [language, setLanguage] = useState(() => localStorage.getItem("ftf-lang") || "en");
 
+  useEffect(() => { localStorage.setItem("ftf-lang", language); }, [language]);
   useEffect(() => { window.scrollTo(0, 0); }, [step]);
 
   const generate = async (mode) => {
@@ -69,7 +78,7 @@ export default function App() {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, fields: mode === "custom" ? vals : {} }),
+        body: JSON.stringify({ mode, fields: mode === "custom" ? vals : {}, language }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.error) throw new Error(data.error || "Something went wrong. Please try again.");
@@ -103,6 +112,18 @@ export default function App() {
         <p>Scenario generator</p>
       </header>
       <p className="tagline">Role-play scenarios of anti-rights comms threats. Practise in private, based on the <a href={TOOLKIT_URL} target="_blank" rel="noopener noreferrer">Face the Fire toolkit</a>.</p>
+
+      <div className="langbar" role="group" aria-label="Scenario language">
+        <span className="langbar-label">Scenario language:</span>
+        {LANGS.map((l) => (
+          <button key={l.code} type="button"
+                  className={"langbtn" + (language === l.code ? " on" : "")}
+                  aria-pressed={language === l.code}
+                  onClick={() => setLanguage(l.code)}>
+            {l.label}
+          </button>
+        ))}
+      </div>
 
       {error && step !== "loading" && <div className="err" role="alert">{error}</div>}
 
@@ -151,6 +172,8 @@ export default function App() {
 
       {step === "result" && result && (
         <section>
+          <div className="print-head">Face the Fire — scenario handout</div>
+
           <div className="result-head">
             <img src={type.img} alt="" />
             <div><span className="type-pill">{type.label}</span></div>
@@ -186,13 +209,16 @@ export default function App() {
           <div className="btn-row">
             <button className="btn btn-main" onClick={() => copy("clean")}>{copied === "clean" ? "Copied" : "Copy scenario"}</button>
             <button className="btn btn-alt" onClick={() => copy("notes")}>{copied === "notes" ? "Copied" : "Copy with notes"}</button>
+            <button className="btn btn-ghost" onClick={() => window.print()}>Print handout</button>
             <button className="btn btn-ghost" onClick={() => generate("random")}>Another random one</button>
             <button className="btn btn-ghost" onClick={() => setStep("form")}>Customise</button>
           </div>
+
+          <FeedbackPanel scenario={result} language={language} scenarioType={result.type} />
         </section>
       )}
 
-      <footer className="foot">Face the Fire · Scenario generator · Illustrations by Vidushi Yadav (@Vidushiy)</footer>
+      <footer className="foot">A project by IPPF · Toolkit and generator by Sho Walker-Konno · Illustrations by Vidushi Yadav (@Vidushiy)</footer>
     </div>
   );
 }
